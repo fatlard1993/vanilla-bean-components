@@ -68,7 +68,7 @@ class EmptyState extends styled(
 			height: 40px;
 			border-radius: 50%;
 			background:
-				conic-gradient(transparent 25%, ${colors.light(colors.info)}),
+				conic-gradient(transparent 25%, var(--vbc-loader-color, ${colors.light(colors.info)})),
 				${colors.alpha(colors.white, 0.12)};
 			mask: radial-gradient(farthest-side, transparent calc(100% - 3px), #000 calc(100% - 3px));
 			animation: empty-state-spin 0.9s linear infinite;
@@ -115,7 +115,7 @@ class EmptyState extends styled(
 			--aug-br1: var(--empty-state-cut-br);
 			--aug-bl1: var(--empty-state-cut-bl);
 			--aug-border-all: 2px;
-			--aug-border-bg: ${colors.light(colors.info)};
+			--aug-border-bg: var(--vbc-loader-color, ${colors.light(colors.info)});
 			animation: empty-state-cut 1.6s ease-in-out infinite;
 		}
 
@@ -180,12 +180,12 @@ class EmptyState extends styled(
 			}
 
 			&::-webkit-progress-value {
-				background: ${colors.light(colors.info)};
+				background: var(--vbc-loader-color, ${colors.light(colors.info)});
 				transition: width 0.2s ease-out;
 			}
 
 			&::-moz-progress-bar {
-				background: ${colors.light(colors.info)};
+				background: var(--vbc-loader-color, ${colors.light(colors.info)});
 			}
 		}
 

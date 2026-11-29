@@ -31,6 +31,7 @@ class Toolbar extends styled(
 			min-width: 0;
 			font-size: ${fontSize.lg};
 			font-weight: 600;
+			color: var(--vbc-heading-color, inherit);
 			overflow: hidden;
 			text-overflow: ellipsis;
 			white-space: nowrap;

@@ -8,14 +8,16 @@ export default theme => {
 	display: inline-block;
 	/* 32px tall at the page's size, from the line and the padding; a button with smaller text is smaller */
 	line-height: 1.25;
-	padding: ${space.sm} ${space.md};
+	padding: var(--vbc-button-padding, ${space.sm} ${space.md});
 	margin: 0;
 	box-sizing: border-box;
 	text-decoration: none;
 	color: ${colors.mostReadable(colors.action, [colors.white, colors.black])};
 	background-color: ${colors.action};
 	border: none;
-	border-radius: ${radius.md};
+	border-radius: var(--vbc-button-radius, ${radius.md});
+	font-weight: var(--vbc-button-weight, normal);
+	box-shadow: var(--vbc-button-shadow, none);
 	text-align: center;
 	position: relative;
 	white-space: nowrap;
@@ -44,8 +46,6 @@ export default theme => {
 		color: ${colors.mostReadable(colors.selected, [colors.white, colors.black])};
 	}
 
-	&.disabled, &:disabled {
-		background-color: ${colors.dark(colors.gray)};
 	/* Pressed once, waiting for the second press that acts: the danger role, and what a second press does above it */
 	&.armed {
 		background-color: ${colors.danger};
@@ -69,6 +69,8 @@ export default theme => {
 		pointer-events: none;
 	}
 
+	&.disabled, &:disabled {
+		background-color: ${colors.dark(colors.gray)};
 		color: ${colors.alpha(colors.white, 0.6)};
 		cursor: no-drop;
 		filter: none;

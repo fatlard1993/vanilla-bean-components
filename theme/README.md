@@ -494,6 +494,27 @@ theme.colors.black = '#fbf6ea'; // paper
 theme.colors.surface = theme.colors.color('#fffdf7');
 ```
 
+## Hooks
+
+A few looks an app restyles often are custom properties, set on `:root` (or any ancestor), so restyling them needs no selector into a component's parts, whose class names don't survive a production build:
+
+| Property               | Default             | For                                                  |
+| ---------------------- | ------------------- | ---------------------------------------------------- |
+| `--vbc-button-radius`  | `radius.md`         | A button's corners                                   |
+| `--vbc-button-padding` | `space.sm space.md` | A button's padding                                   |
+| `--vbc-button-weight`  | `normal`            | A button's font weight                               |
+| `--vbc-button-shadow`  | `none`              | A button's shadow                                    |
+| `--vbc-heading-color`  | inherited           | A Toolbar's heading                                  |
+| `--vbc-loader-color`   | `info`, light       | EmptyState's ring, cut-corner frame and progress bar |
+
+```css
+:root {
+	--vbc-button-radius: 255px 18px 225px 18px / 18px 225px 18px 255px;
+	--vbc-button-weight: 700;
+	--vbc-heading-color: #ffc93c;
+}
+```
+
 ## Focus
 
 Everything that takes keyboard focus shows one ring: a 2px line in the `selected` role, 2px outside the control, on `:focus-visible` only. The page gives it to any focused element at no specificity, and `theme.focusRing(offset)` hands out the same declarations for your own controls; a negative offset draws it inside something that clips:
