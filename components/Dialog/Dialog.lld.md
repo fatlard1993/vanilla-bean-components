@@ -57,3 +57,10 @@ The confirming button comes second: a dialog focuses its first button, so a refl
 
 - closed by default, open after open()
   - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.isOpen captures before then d.open() -> before === false && d.isOpen === true
+
+## The Escape that closes a dialog stays the dialog's
+
+Escape closes a modal dialog on its keydown, so its keyup lands on the page behind it, where Escape often opens something (a game's console, a menu) the moment the dialog went away. That one keyup is held back; the next Escape reaches the page as usual.
+
+- the keyup of the Escape that closed the dialog doesn't reach the page, and a later one does
+  - new Array() captures heard then window.addEventListener("keyup", e => heard.push(e.key)) then new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.open() then d.elem.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true })) then window.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" })) then heard.length captures afterClose then window.dispatchEvent(new KeyboardEvent("keyup", { key: "Escape" })) -> afterClose === 0 && heard.length === 1

@@ -14,6 +14,26 @@ const DialogButton = styled(
 
 const defaultOpenDelay = 16;
 
+// How long after an Escape closes a dialog its keyup is still the dialog's: a held key or a slow release
+const ESCAPE_UP_MS = 600;
+
+const holdEscapeUp = () => {
+	const swallow = event => {
+		if (event.key !== 'Escape') return;
+
+		event.preventDefault();
+		event.stopImmediatePropagation();
+		done();
+	};
+	const done = () => {
+		clearTimeout(timer);
+		window.removeEventListener('keyup', swallow, true);
+	};
+	const timer = setTimeout(done, ESCAPE_UP_MS);
+
+	window.addEventListener('keyup', swallow, true);
+};
+
 /**
  * Modal and non-modal dialog component with customizable appearance and behavior.
  *
@@ -229,6 +249,16 @@ class Dialog extends styled(
 
 				// Opened again while it faded out
 				if (!this.elem.open) this.destroy();
+			},
+		});
+
+		// Escape closes a modal dialog on its keydown; the keyup that follows lands on the page behind, where it would
+		// open whatever Escape opens there (a menu, a console). That keyup is the dialog's, so it's held back.
+		this.on({
+			targetEvent: 'keydown',
+			id: 'escapeUp',
+			callback: event => {
+				if (event.key === 'Escape') holdEscapeUp();
 			},
 		});
 
