@@ -34,3 +34,14 @@ A spinner says something is coming, not when. A load long enough to wait through
   - new Subject({ loading: true, title: "Loading the map", progress: 0.4, appendTo: document.body }) captures e then e.elem.querySelector("progress") captures bar then bar.hidden captures hiddenDuring then bar.value captures during then (e.options.progress = undefined) -> hiddenDuring === false && Math.abs(during - 0.4) < 0.001 && bar.getAttribute("aria-label") === "Loading the map" && bar.hidden === true
 - a value outside 0 to 1 is held to its ends
   - new Subject({ progress: 3, appendTo: document.body }) captures e -> e.elem.querySelector("progress").value === 1
+
+## A failed load says why and offers to try again
+
+Every view that loads can fail, and each one wrote the same block: a warning, the reason in words, a "Try again" button. The failure is an option of the one EmptyState, like loading, and it stands in for the view's own parts only while it's set, so a retry that succeeds clears it and the view is as it was.
+
+- a failed request shows a warning, the title or "That didn't load", the server's reason, and a Try again that retries
+  - new Array() captures tried then new Subject({ icon: "seedling", message: "Nothing yet", failed: { status: "error", body: { error: "The game server is down" } }, retry: () => tried.push(1), appendTo: document.body }) captures e then e.elem.querySelector(".action").click() -> tried.length === 1 && e.elem.textContent.includes("That didn't load") && e.elem.textContent.includes("The game server is down") && e._icon.options.icon === "triangle-exclamation" && e.elem.classList.contains("failed")
+- clearing the failure brings back the view's own icon, message and action
+  - new Subject({ icon: "seedling", title: "Empty", message: "Nothing yet", action: { textContent: "Add" }, failed: "Offline", appendTo: document.body }) captures e then (e.options.failed = null) -> e._icon.options.icon === "seedling" && e.elem.textContent.includes("Nothing yet") && !e.elem.textContent.includes("Offline") && e.elem.querySelector(".action").textContent.includes("Add") && !e.elem.classList.contains("failed")
+- with no retry there's no button, and a loading view that fails stops turning
+  - new Subject({ loading: true, appendTo: document.body }) captures e then (e.options.failed = new Error("Timed out")) -> e.elem.querySelector(".action") === null && e.elem.querySelector(".spinner").hidden === true && e.elem.textContent.includes("Timed out")

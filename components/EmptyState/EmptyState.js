@@ -1,9 +1,19 @@
+import { failureReason } from '@vanilla-bean/hypertether';
+
 import { styled } from '../../styled';
 import { Component } from '../../Component';
 import { Button } from '../Button';
 import { Icon } from '../Icon';
 import { Elem } from '../../Elem';
 import { radius } from '../../theme/tokens';
+
+// Why a load failed, in words: as given, an Error's message, or what a request's result says
+const reasonOf = failed => {
+	if (typeof failed === 'string') return failed;
+	if (failed instanceof Error) return failed.message;
+
+	return failureReason(failed);
+};
 
 /**
  * What a list or view shows when it has nothing in it: an icon, a title, a line saying why or what to do, and
@@ -17,11 +27,16 @@ import { radius } from '../../theme/tokens';
  * @param {('ring'|'augmented')} [options.loader='ring'] - What loading shows: a turning ring, or a cut-corner frame whose
  *   deepest cut travels round it, drawn by augmented-ui (the app loads augmented-ui's stylesheet; without it nothing shows)
  * @param {number} [options.progress] - How far a long load has come, from 0 to 1, shown as a bar under the message
+ * @param {object|Error|string} [options.failed] - What failed to load: a request's result, an Error or the reason in
+ *   words. While it's set the view says so (a warning icon, the title or "That didn't load", the reason as the message)
+ *   in place of its other parts, and clearing it brings them back
+ * @param {Function} [options.retry] - Tried again from a "Try again" button while the view shows a failure
  * @param {...(Component|HTMLElement|string)} children - Appended below the rest
  * @returns {EmptyState} EmptyState component instance
  * @example new EmptyState({ icon: 'seedling', title: 'No fields yet', message: 'Draw one on the map.' })
  * @example new EmptyState({ loading: true })
  * @example new EmptyState({ loading: true, loader: 'augmented' })
+ * @example new EmptyState({ failed: result, retry: () => this.load() })
  */
 class EmptyState extends styled(
 	Component,
@@ -210,17 +225,29 @@ class EmptyState extends styled(
 		},
 		title: {
 			set(value) {
-				this._title.options.textContent = value ?? '';
+				this._title.options.textContent = this.options.failed ? value || EmptyState.failedTitle : (value ?? '');
 				this._showProgress();
 			},
 		},
 		message: {
 			set(value) {
-				this._message.options.textContent = value ?? '';
+				if (!this.options.failed) this._message.options.textContent = value ?? '';
+			},
+		},
+		failed: {
+			set() {
+				this._showFailure();
+			},
+		},
+		retry: {
+			set() {
+				if (this.options.failed) this._showFailure();
 			},
 		},
 		action: {
 			set(value) {
+				if (this.options.failed) return;
+
 				this._action?.elem.remove();
 				this._action = null;
 
@@ -256,12 +283,41 @@ class EmptyState extends styled(
 	}
 
 	_showIcon() {
-		const { loading, icon } = this.options;
+		const { loading, icon, failed } = this.options;
 
-		this._spinner.elem.hidden = !loading;
-		this._icon.options.icon = icon ?? '';
-		this._icon.elem.hidden = loading || !icon;
+		this._spinner.elem.hidden = !loading || !!failed;
+		this._icon.options.icon = failed ? 'triangle-exclamation' : (icon ?? '');
+		this._icon.elem.hidden = failed ? false : loading || !icon;
 	}
+
+	// A failure stands in for the view's own icon, message and action while it's set; cleared, they're shown again
+	_showFailure() {
+		const { failed, retry, title } = this.options;
+
+		this.toggleClass('failed', !!failed);
+		this._showIcon();
+		this._title.options.textContent = failed ? title || EmptyState.failedTitle : (title ?? '');
+
+		if (!failed) {
+			this._message.options.textContent = this.options.message ?? '';
+			this._setOption('action', this.options.action);
+
+			return;
+		}
+
+		this._message.options.textContent = reasonOf(failed);
+		this._action?.elem.remove();
+		this._action = retry
+			? new Button({ textContent: 'Try again', icon: 'rotate-right', onPointerPress: () => retry() })
+			: null;
+
+		if (this._action) {
+			this._action.addClass('action');
+			this.elem.insertBefore(this._action.elem, this._progress.elem.nextSibling);
+		}
+	}
+
+	static failedTitle = "That didn't load";
 }
 
 export default EmptyState;

@@ -558,6 +558,10 @@ export interface EmptyStateOptions extends ComponentOptions {
 	loader?: 'ring' | 'augmented';
 	/** How far a long load has come, from 0 to 1, shown as a bar under the message */
 	progress?: number;
+	/** What failed to load: a request's result, an Error or the reason in words. While it's set the view says so (a warning icon, the title or "That didn't load", the reason as the message) in place of its other parts, and clearing it brings them back */
+	failed?: Record<string, any> | Error | string;
+	/** Tried again from a "Try again" button while the view shows a failure */
+	retry?: (...args: any[]) => any;
 }
 
 export declare class EmptyState extends Component {
