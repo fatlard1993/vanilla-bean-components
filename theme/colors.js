@@ -1,5 +1,8 @@
 import { TinyColor, mostReadable } from '@ctrl/tinycolor';
 
+// The page's own text and ground, when an app gives them
+const page = {};
+
 const colors = {
 	mostReadable,
 
@@ -18,12 +21,26 @@ const colors = {
 	superWhite: Object.freeze(new TinyColor('hsl(0, 100%, 100%)')),
 	vantablack: Object.freeze(new TinyColor('hsl(0, 0%, 0%)')),
 
+	// The page's text and its ground: light on dark until an app gives either a color of its own (a light page makes
+	// white its ink and black its paper). Each read is a copy, since the library tints them in place.
 	get white() {
-		return colors.whiteish();
+		return page.white?.clone() ?? colors.whiteish();
+	},
+	set white(color) {
+		page.white = color === undefined ? undefined : colors.color(color);
 	},
 	get black() {
-		return colors.blackish();
+		return page.black?.clone() ?? colors.blackish();
 	},
+	set black(color) {
+		page.black = color === undefined ? undefined : colors.color(color);
+	},
+
+	/**
+	 * A theme color from any CSS color (or a color already), frozen as the library's own hues are
+	 * @param value
+	 */
+	color: value => Object.freeze(value instanceof TinyColor ? value.clone() : new TinyColor(value)),
 
 	whiteish: (color = colors.gray) => color.lighten(45),
 	lightest: color => color.lighten(40),

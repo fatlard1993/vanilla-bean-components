@@ -9,14 +9,15 @@ import _table from './table';
 import { fontSize, intents, radius, space } from './tokens';
 
 export default theme => `
-	html {
+	/* The page's ground, text and type, at no specificity: an app's own html or body rule wins wherever it's written */
+	:where(html) {
 		height: 100%;
 		color-scheme: ${colors.black.isDark() ? 'dark' : 'light'};
 		font-size: 16px;
 		${fonts.kodeMono}
 	}
 
-	body {
+	:where(body) {
 		display: flex;
 		position: relative;
 		width: 100%;

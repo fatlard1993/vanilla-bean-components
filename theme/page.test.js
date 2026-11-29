@@ -21,6 +21,13 @@ describe('theme.page and theme.elements', () => {
 		}
 	});
 
+	test("the page's own html and body rules weigh nothing, so an app's html or body rule wins wherever it's written", () => {
+		expect(rule(theme.page, ':where(html)')).toBe(true);
+		expect(rule(theme.page, ':where(body)')).toBe(true);
+		expect(rule(theme.page, 'html')).toBe(false);
+		expect(rule(theme.page, 'body')).toBe(false);
+	});
+
 	test("typed fields' rules weigh no more than a bare element, so an app's class still wins over them", () => {
 		for (const type of ['number', 'checkbox']) {
 			expect(rule(theme.elements, `input:where([type='${type}'])`)).toBe(true);

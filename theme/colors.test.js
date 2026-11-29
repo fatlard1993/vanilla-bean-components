@@ -3,6 +3,29 @@ import { readFileSync } from 'node:fs';
 import colors from './colors';
 
 describe('theme colors', () => {
+	test('the page can be light: its text and ground take colors of their own, each read a copy, and undefined hands them back', () => {
+		const darkText = colors.white.toHexString();
+
+		colors.white = '#26283b';
+		colors.black = colors.color('#fbf6ea');
+		expect(colors.white.toHexString()).toBe('#26283b');
+		expect(colors.black.toHexString()).toBe('#fbf6ea');
+		colors.white.setAlpha(0.5);
+		expect(colors.white.getAlpha()).toBe(1);
+
+		colors.white = undefined;
+		colors.black = undefined;
+		expect(colors.white.toHexString()).toBe(darkText);
+		expect(colors.black.isDark()).toBe(true);
+	});
+
+	test('color() makes a frozen theme color from a CSS color or a color', () => {
+		const made = colors.color('#4d96ff');
+
+		expect(made.toHexString()).toBe('#4d96ff');
+		expect(Object.isFrozen(made)).toBe(true);
+		expect(colors.color(made)).not.toBe(made);
+	});
 	test('named hues are frozen shared instances', () => {
 		expect(Object.isFrozen(colors.yellow)).toBe(true);
 		expect(Object.isFrozen(colors.selected)).toBe(true);

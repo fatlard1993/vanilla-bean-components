@@ -484,6 +484,16 @@ theme.fonts.family.display = "'Press Start 2P', monospace"; // headings, and any
 const Token = styled(Elem, ({ fonts }) => `font-family: ${fonts.family.code};`);
 ```
 
+## A light page
+
+The page is light text on a dark ground until it's told otherwise: `colors.white` is the page's text and `colors.black` its ground, and either takes a color of its own (assigning `undefined` hands it back). Everything drawn in them follows: the page, hairlines and lifts drawn in white, text that reads on a fill. `colors.color()` makes a theme color from any CSS color, frozen as the library's own are. The page's own `html` and `body` rules weigh nothing, so an app's `body` rule wins wherever it's written:
+
+```js
+theme.colors.white = '#26283b'; // ink
+theme.colors.black = '#fbf6ea'; // paper
+theme.colors.surface = theme.colors.color('#fffdf7');
+```
+
 ## Focus
 
 Everything that takes keyboard focus shows one ring: a 2px line in the `selected` role, 2px outside the control, on `:focus-visible` only. The page gives it to any focused element at no specificity, and `theme.focusRing(offset)` hands out the same declarations for your own controls; a negative offset draws it inside something that clips:
