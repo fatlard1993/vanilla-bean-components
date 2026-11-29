@@ -50,6 +50,19 @@ const StyledLabel = styled(
 			}
 		}
 
+		/* No panel: the field under a small caption, for a form laid on the app's own ground */
+		&.variant-bare {
+			width: 100%;
+			padding: 0;
+			background-color: transparent;
+
+			& > label {
+				padding: 0 0 ${space.xs};
+				font-size: ${fontSize.sm};
+				color: ${colors.muted};
+			}
+		}
+
 		&.variant-inline, &.variant-inline-after {
 			display: flex;
 
@@ -156,7 +169,8 @@ const setToken = (elem, attribute, id, present) => {
  * Provides flexible label styling with support for overlay, collapsible, inline, and simple variants.
  * Automatically associates with input components and supports interactive collapsible behavior.
  * @param {object|string} [options={}] - Label configuration options, or label text string
- * @param {('overlay'|'collapsible'|'inline'|'inline-after'|'simple')} [options.variant='simple'] - Label display variant
+ * @param {('overlay'|'collapsible'|'inline'|'inline-after'|'simple'|'bare')} [options.variant='simple'] - Label display variant; 'bare' has no panel,
+ *   a small muted caption over the field, for a form on the app's own ground
  * @param {string|object} [options.label] - Label text content or label component options
  * @param {Component|string} [options.for] - Input component or ID to associate label with; a component with a
  *   `labelTarget` (a field made of parts) is labelled at that part. Unset, it's the first element child or appended
@@ -167,7 +181,7 @@ const setToken = (elem, attribute, id, present) => {
  */
 class Label extends StyledLabel {
 	static schema = {
-		variant: classEnum('variant', ['overlay', 'collapsible', 'inline', 'inline-after', 'simple'], {
+		variant: classEnum('variant', ['overlay', 'collapsible', 'inline', 'inline-after', 'simple', 'bare'], {
 			default: 'simple',
 			set(value) {
 				if (this._labelText) {

@@ -714,8 +714,8 @@ export declare class Keyboard extends Component {
 }
 
 export interface LabelOptions extends TooltipWrapperOptions {
-	/** Label display variant (default: "simple") */
-	variant?: 'overlay' | 'collapsible' | 'inline' | 'inline-after' | 'simple';
+	/** Label display variant; 'bare' has no panel, a small muted caption over the field, for a form on the app's own ground (default: "simple") */
+	variant?: 'overlay' | 'collapsible' | 'inline' | 'inline-after' | 'simple' | 'bare';
 	/** Label text content or label component options */
 	label?: string | Record<string, any>;
 	/** Input component or ID to associate label with; a component with a `labelTarget` (a field made of parts) is labelled at that part. Unset, it's the first element child or appended */
