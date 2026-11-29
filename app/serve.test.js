@@ -39,6 +39,19 @@ describe('serve', () => {
 		expect(router).not.toHaveBeenCalled();
 	});
 
+	test("a request addressed by a public name the app isn't served under never reaches the router", async () => {
+		const router = mock(() => new Response('ok'));
+
+		await start({ router, hosts: ['studio.example.com'] });
+
+		const rebound = await Bun.fetch(url('/'), { headers: { host: 'evil.example.com' } });
+		const listed = await Bun.fetch(url('/'), { headers: { host: 'studio.example.com' } });
+
+		expect(rebound.status).toBe(421);
+		expect(listed.status).toBe(200);
+		expect(router).toHaveBeenCalledTimes(1);
+	});
+
 	test('a thrown error becomes an answer', async () => {
 		await start({
 			router: () => {

@@ -76,10 +76,10 @@ export const withErrors =
 const SAFE_METHODS = ['GET', 'HEAD', 'OPTIONS'];
 
 /**
- * Whether a request may act here. A write or a socket upgrade sent by another site's page, or through a DNS name rebound
- * to this machine, carries an Origin that isn't this host. WebSockets get no CORS protection at all, so this is the
- * check that keeps a page the browser happens to visit from attaching to one. Reads, and requests from outside a
- * browser (no Origin), pass.
+ * Whether a request may act here. A write or a socket upgrade sent by another site's page carries an Origin that isn't
+ * this host. WebSockets get no CORS protection at all, so this is the check that keeps a page the browser happens to
+ * visit from attaching to one. Reads, and requests from outside a browser (no Origin), pass. A page whose own name was
+ * rebound to this machine sends that name as both Origin and Host, so it passes here: ownHost is what refuses it.
  * @example if (!sameOrigin(request)) return new Response('Cross-origin request refused', { status: 403 });
  * @param {Request} request - Any incoming request
  * @returns {boolean} False for a cross-origin write or upgrade
@@ -96,4 +96,48 @@ export const sameOrigin = request => {
 		// "null", from a sandboxed frame or a file: page, is never this host
 		return false;
 	}
+};
+
+// Names no public DNS answers for, so no other site's page can rebind one to this machine
+const PRIVATE_SUFFIXES = ['.localhost', '.local', '.lan', '.home', '.internal', '.home.arpa', '.test'];
+
+/**
+ * The name a Host header holds, without its port or a trailing dot: `[::1]:8033` and `me:8033` alike
+ * @param {string} header - A Host header
+ * @returns {string} The name, in lower case
+ */
+const hostName = header => {
+	const bracketed = /^\[([^\]]+)\]/.exec(header);
+
+	return (bracketed ? bracketed[1] : header.replace(/:\d+$/, '')).toLowerCase().replace(/\.$/, '');
+};
+
+const isAddress = name => /^\d{1,3}(\.\d{1,3}){3}$/.test(name) || name.includes(':');
+
+/**
+ * Whether a request was addressed to this machine by a name no other site can point here. A page on a public name the
+ * attacker owns can rebind that name to this machine's address, and its requests are then same-origin to the browser,
+ * Origin and Host both its own name; what gives it away is the name. So an address, localhost, a name of one label (a
+ * machine on the network), and a name under a suffix public DNS never answers for (.local, .lan, .home, .internal,
+ * .home.arpa, .test) pass, as do the `hosts` the app is served under (a public name behind a proxy, say); any other
+ * name does not. A request with no Host (outside any browser) passes.
+ * @example if (!ownHost(request, ['studio.example.com'])) return new Response('Misdirected', { status: 421 });
+ * @param {Request} request - Any incoming request
+ * @param {string[]} [hosts] - Public names this app is served under, without their ports
+ * @returns {boolean} False for a request addressed by any other public name
+ */
+export const ownHost = (request, hosts = []) => {
+	const header = request.headers.get('host');
+
+	if (!header) return true;
+
+	const name = hostName(header);
+
+	return (
+		isAddress(name) ||
+		name === 'localhost' ||
+		!name.includes('.') ||
+		PRIVATE_SUFFIXES.some(suffix => name.endsWith(suffix)) ||
+		hosts.some(host => host.toLowerCase() === name)
+	);
 };

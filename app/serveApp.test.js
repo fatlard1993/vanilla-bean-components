@@ -3,7 +3,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 
 import { ConflictError, ValidationError } from './errors';
-import { sameOrigin, serveApp, withErrors } from './serveApp';
+import { ownHost, sameOrigin, serveApp, withErrors } from './serveApp';
 
 describe('serveApp', () => {
 	const DomResponse = globalThis.Response;
@@ -119,5 +119,37 @@ describe('sameOrigin', () => {
 	test('reads, and requests from outside a browser (no Origin), pass', () => {
 		expect(sameOrigin(request('GET', { origin: 'http://evil.test', host: 'me:8033' }))).toBe(true);
 		expect(sameOrigin(request('POST', { host: 'me:8033' }))).toBe(true);
+	});
+});
+
+describe('ownHost', () => {
+	const request = host => ({ headers: { get: name => (name === 'host' ? (host ?? null) : null) } });
+
+	test('a public name rebound to this machine is refused, unless the app is served under it', () => {
+		expect(ownHost(request('evil.example.com:8033'))).toBe(false);
+		expect(ownHost(request('EVIL.example.com.'))).toBe(false);
+		expect(ownHost(request('studio.example.com'), ['studio.example.com'])).toBe(true);
+	});
+
+	test('an address, localhost, a machine name, and names public DNS never answers for pass', () => {
+		for (const host of [
+			'192.168.1.5:8033',
+			'[::1]:8033',
+			'[fe80::1]',
+			'localhost:8033',
+			'app.localhost',
+			'htpc:8044',
+			'htpc.local:8444',
+			'arcade.home:8444',
+			'nas.lan',
+			'box.internal',
+			'box.home.arpa',
+			'me.test',
+		])
+			expect(ownHost(request(host))).toBe(true);
+	});
+
+	test('a request with no Host, from outside any browser, passes', () => {
+		expect(ownHost(request())).toBe(true);
 	});
 });

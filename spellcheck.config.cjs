@@ -6,6 +6,11 @@ module.exports = {
 	templates: true,
 	lang: 'en_US',
 	skipWords: [
+		'arpa',
+		'fe80',
+		'htpc',
+		'lan',
+		'nas',
 		'loc',
 		'ast',
 		'devtools',

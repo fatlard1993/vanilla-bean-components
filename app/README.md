@@ -152,10 +152,11 @@ The page's half is [`crudResource(path)`](../utils/README.md#collections), from 
 
 ## Serving an app
 
-### `serve({ router, websocket?, build?, watch?, ...options })`
+### `serve({ router, websocket?, build?, watch?, hosts?, ...options })`
 
 Starts the server with what every app's server repeats. Anything else `Bun.serve` takes (`hostname`, `tls`, `maxRequestBodySize`, …) passes through.
 
+- A request addressed by a public name the app isn't served under is refused before the router sees it (`ownHost`, 421); `hosts` names the public names it is served under.
 - A write or socket from another site is refused before the router sees it (`sameOrigin`).
 - A thrown error becomes an answer (`withErrors`), and anything the router leaves is a 404.
 - The page's hot reload socket is taken; in development the client is watched, with `build` as its build options and `watch` as the watcher's settings (`{ debounce }`, the milliseconds of quiet before a rebuild; thirty seconds by default).
@@ -182,10 +183,18 @@ Wraps a router so a thrown error becomes an answer. Malformed JSON answers 400. 
 
 ### `sameOrigin(request)`
 
-False for a write or a socket upgrade whose Origin isn't this host: one sent by another site's page, or through a DNS name rebound to this machine. WebSockets get no CORS protection at all, so this is the check that keeps a page the browser happens to visit from attaching to the app. Reads, and clients outside a browser (no Origin), pass. Behind a proxy, the proxy must pass the Host through (Caddy does).
+False for a write or a socket upgrade whose Origin isn't this host: one sent by another site's page. WebSockets get no CORS protection at all, so this is the check that keeps a page the browser happens to visit from attaching to the app. Reads, and clients outside a browser (no Origin), pass. Behind a proxy, the proxy must pass the Host through (Caddy does). A page whose own name was rebound to this machine sends that name as both Origin and Host, so it passes here: `ownHost` is what refuses it.
 
 ```js
 if (!sameOrigin(request)) return new Response('Cross-origin request refused', { status: 403 });
+```
+
+### `ownHost(request, hosts?)`
+
+False for a request addressed by a name another site could point at this machine. A page on a public name its owner controls can rebind that name to this machine's address, and its requests are then same-origin to the browser; what gives it away is the name. An address, `localhost`, a name of one label (a machine on the network), a name under a suffix public DNS never answers for (`.local`, `.lan`, `.home`, `.internal`, `.home.arpa`, `.test`), and the `hosts` given pass. A request with no Host (outside any browser) passes. An app served under a public name, behind a proxy say, lists it in `serve`'s `hosts`.
+
+```js
+if (!ownHost(request, ['studio.example.com'])) return new Response('Misdirected', { status: 421 });
 ```
 
 ## Running as a service
