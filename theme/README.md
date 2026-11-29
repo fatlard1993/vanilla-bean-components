@@ -425,7 +425,7 @@ Built-in color palettes for code syntax highlighting:
 | --- | --- |
 | `theme.space` | `xs` 3px, `sm` 6px, `md` 12px, `lg` 18px, `xl` 24px |
 | `theme.radius` | `sm` 4px (fields), `md` 6px (buttons, cards), `lg` 8px, `pill` 999px (chips) |
-| `theme.media` | `phone` `(max-width: 767px)`, `wide` `(min-width: 768px)`, `touch` `(pointer: coarse)`, for `@media` |
+| `theme.media` | `phone` `(max-width: 767px)`, `wide` `(min-width: 768px)`, `sideways` (a phone on its side: landscape and at most 520px tall), `short` (`phone` or `sideways`: too small to stack a layout), `touch` `(pointer: coarse)`, for `@media` |
 | `theme.fontSize` | `xs` 0.75em (counts, details, section labels), `sm` 0.875em (chips, tags, small headers), `md` 1em, `lg` 1.125em (a bar's heading, h3), `xl` 1.25em (h2), `xxl` 1.5em (h1) |
 | `theme.duration` | `fast` 0.15s (hover, press), `base` 0.3s (opening), `slow` 0.6s (what eases in behind) |
 | `theme.elevation` | `sm` under a popover, menu or toast; `lg` under a dialog or sheet (box-shadow values) |

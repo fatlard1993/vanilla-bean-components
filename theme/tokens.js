@@ -4,10 +4,15 @@ export const space = Object.freeze({ xs: '3px', sm: '6px', md: '12px', lg: '18px
 
 export const radius = Object.freeze({ sm: '4px', md: '6px', lg: '8px', pill: '999px' });
 
-/** Media queries: a phone is under 768px wide; touch is a coarse pointer, whatever the width */
+/**
+ * Media queries: a phone is under 768px wide; sideways is a phone on its side (wide, but too short for a layout that
+ * stacks); short is either, any screen too small to stack a layout's parts; touch is a coarse pointer, whatever the width
+ */
 export const media = Object.freeze({
 	phone: '(max-width: 767px)',
 	wide: '(min-width: 768px)',
+	sideways: '(orientation: landscape) and (max-height: 520px)',
+	short: '(max-width: 767px), (orientation: landscape) and (max-height: 520px)',
 	touch: '(pointer: coarse)',
 });
 
