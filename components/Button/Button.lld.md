@@ -9,7 +9,7 @@ Activatable element that unifies pointer and keyboard interaction under one hand
 A native button turns its own Space and Enter into a click, so one click listener hears every input type. That platform behaviour needs a real key press, which a dispatched key event is not; the unit tests drive it through user-event, and the claims below cover the keyboard activation a Button on another tag gets added.
 
 - the caller registers one `onPointerPress`, and a click invokes it
-  - does clicking a Button invoke onPointerPress?
+  - new Array() captures calls then new Subject({ onPointerPress: () => calls.push("press"), appendTo: document.body }) captures b then b.elem.click() -> calls.length === 1
 
 ## A press is a click, so a scroll is not a press
 
@@ -90,3 +90,12 @@ background colour set by hand on each such button is not the way.
 
 - `intent: 'success'` marks the button for the success role, and the button carries no background of its own
   - new Subject({ intent: "success", textContent: "Confirm", appendTo: document.body }) captures b -> b.elem.classList.contains("intent-success") && b.elem.classList.contains("vbc-button") && b.elem.style.background === "" && b.elem.style.backgroundColor === ""
+
+## A button that's pressed twice
+
+A delete, a surrender, a bin under a thumb: pressed by mistake, they can't be taken back, and games each wrote a tap-twice guard. `confirm` makes the first press arm the button and only a second, soon after, act.
+
+- the first press arms it and does nothing else; the second acts and disarms it
+  - new Array() captures pressed then new Subject({ confirm: "Delete it?", onPointerPress: () => pressed.push(1), appendTo: document.body }) captures b then b.elem.click() then [pressed.length, b.elem.classList.contains("armed"), b.elem.getAttribute("aria-label")] captures first then b.elem.click() -> first[0] === 0 && first[1] === true && first[2] === "Delete it?" && pressed.length === 1 && b.elem.classList.contains("armed") === false
+- left alone it disarms, so a later press arms it again rather than acting
+  - new Array() captures pressed then new Subject({ confirm: { armedFor: 20 }, onPointerPress: () => pressed.push(1), appendTo: document.body }) captures b then b.elem.click() then await new Promise(r => setTimeout(r, 40)) then b.elem.classList.contains("armed") captures stillArmed then b.elem.click() -> stillArmed === false && pressed.length === 0 && b.elem.classList.contains("armed") === true

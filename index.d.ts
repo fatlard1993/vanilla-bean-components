@@ -365,6 +365,8 @@ export interface ButtonOptions extends TooltipWrapperOptions {
 	pressed?: boolean;
 	/** 'small' is compact, for a row of minor actions; any variant takes it */
 	size?: 'small';
+	/** Pressed twice to act, for a delete or a surrender: the first press arms it (class `armed`, its label swapped for the confirm label, 'Sure?' unless given as a string or `{ label }`), and only a second press within `armedFor` milliseconds (3000) reaches onPointerPress; left alone, it disarms */
+	confirm?: boolean | string | Record<string, any>;
 }
 
 export declare class Button extends TooltipWrapper {

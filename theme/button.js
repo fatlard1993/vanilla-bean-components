@@ -46,6 +46,29 @@ export default theme => {
 
 	&.disabled, &:disabled {
 		background-color: ${colors.dark(colors.gray)};
+	/* Pressed once, waiting for the second press that acts: the danger role, and what a second press does above it */
+	&.armed {
+		background-color: ${colors.danger};
+		color: ${colors.mostReadable(colors.danger, [colors.white, colors.black])};
+	}
+
+	&.armed[data-confirm]::after {
+		content: attr(data-confirm);
+		position: absolute;
+		bottom: calc(100% + ${space.xs});
+		left: 0;
+		right: 0;
+		width: max-content;
+		margin: 0 auto;
+		padding: ${space.xs} ${space.sm};
+		border-radius: ${radius.sm};
+		background: ${colors.surface};
+		color: ${colors.white};
+		font-size: 0.875em;
+		white-space: nowrap;
+		pointer-events: none;
+	}
+
 		color: ${colors.alpha(colors.white, 0.6)};
 		cursor: no-drop;
 		filter: none;
