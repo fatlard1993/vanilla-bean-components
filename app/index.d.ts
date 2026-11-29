@@ -61,7 +61,7 @@ export declare function normalizeFields(fields: Array<string> | Record<string, a
 export declare function openDatabase(options?: Record<string, any>): Promise<Record<string, any>>;
 
 /** Whether a request was addressed to this machine by a name no other site can point here. A page on a public name the attacker owns can rebind that name to this machine's address, and its requests are then same-origin to the browser, Origin and Host both its own name; what gives it away is the name. So an address, localhost, a name of one label (a machine on the network), and a name under a suffix public DNS never answers for (.local, .lan, .home, .internal, .home.arpa, .test) pass, as do the `hosts` the app is served under (a public name behind a proxy, say); any other name does not. A request with no Host (outside any browser) passes. */
-export declare function ownHost(request: Request, hosts?: string[]): boolean;
+export declare function ownHost(request: Request, hosts?: string[] | ((...args: any[]) => any)): boolean;
 
 /** Match a request against a method and a path pattern with `:named` segments, as the client Router matches its routes. */
 export declare function requestMatch(method: string, pattern: string, request: Request): Record<string, any> | false;

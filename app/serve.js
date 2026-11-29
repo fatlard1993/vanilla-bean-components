@@ -7,7 +7,8 @@ import { ownHost, sameOrigin, withErrors } from './serveApp';
  * anything the router leaves. In development it watches the client too. Sockets the app upgrades itself reach `websocket`; the hot reload ones never do.
  * @example await serve({ port: 8033, router });
  * @param {object} options - Any other `Bun.serve` option (hostname, tls, maxRequestBodySize, …) passes through
- * @param {string[]} [options.hosts] - Public names the app is served under, beside its addresses and private names (ownHost)
+ * @param {string[]|Function} [options.hosts] - Public names the app is served under, beside its addresses and private
+ *   names, or a function giving them as they are now (ownHost)
  * @param {Function} options.router - (request, server) => Response or undefined, maybe async
  * @param {object} [options.websocket] - Handlers and settings for the app's own sockets
  * @param {object} [options.build] - Passed to hotReload.watch in development

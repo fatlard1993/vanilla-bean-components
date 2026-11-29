@@ -123,7 +123,8 @@ const isAddress = name => /^\d{1,3}(\.\d{1,3}){3}$/.test(name) || name.includes(
  * name does not. A request with no Host (outside any browser) passes.
  * @example if (!ownHost(request, ['studio.example.com'])) return new Response('Misdirected', { status: 421 });
  * @param {Request} request - Any incoming request
- * @param {string[]} [hosts] - Public names this app is served under, without their ports
+ * @param {string[]|Function} [hosts] - Public names this app is served under, without their ports, or a function giving
+ *   them as they are now, asked on each request: for an app whose public name can change while it runs
  * @returns {boolean} False for a request addressed by any other public name
  */
 export const ownHost = (request, hosts = []) => {
@@ -132,12 +133,13 @@ export const ownHost = (request, hosts = []) => {
 	if (!header) return true;
 
 	const name = hostName(header);
+	const listed = typeof hosts === 'function' ? (hosts() ?? []) : hosts;
 
 	return (
 		isAddress(name) ||
 		name === 'localhost' ||
 		!name.includes('.') ||
 		PRIVATE_SUFFIXES.some(suffix => name.endsWith(suffix)) ||
-		hosts.some(host => host.toLowerCase() === name)
+		listed.some(host => host.toLowerCase() === name)
 	);
 };

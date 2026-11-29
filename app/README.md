@@ -191,7 +191,7 @@ if (!sameOrigin(request)) return new Response('Cross-origin request refused', { 
 
 ### `ownHost(request, hosts?)`
 
-False for a request addressed by a name another site could point at this machine. A page on a public name its owner controls can rebind that name to this machine's address, and its requests are then same-origin to the browser; what gives it away is the name. An address, `localhost`, a name of one label (a machine on the network), a name under a suffix public DNS never answers for (`.local`, `.lan`, `.home`, `.internal`, `.home.arpa`, `.test`), and the `hosts` given pass. A request with no Host (outside any browser) passes. An app served under a public name, behind a proxy say, lists it in `serve`'s `hosts`.
+False for a request addressed by a name another site could point at this machine. A page on a public name its owner controls can rebind that name to this machine's address, and its requests are then same-origin to the browser; what gives it away is the name. An address, `localhost`, a name of one label (a machine on the network), a name under a suffix public DNS never answers for (`.local`, `.lan`, `.home`, `.internal`, `.home.arpa`, `.test`), and the `hosts` given pass. A request with no Host (outside any browser) passes. An app served under a public name, behind a proxy say, lists it in `serve`'s `hosts`; one whose public name can change while it runs gives `hosts` as a function, asked on each request.
 
 ```js
 if (!ownHost(request, ['studio.example.com'])) return new Response('Misdirected', { status: 421 });

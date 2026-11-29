@@ -131,6 +131,15 @@ describe('ownHost', () => {
 		expect(ownHost(request('studio.example.com'), ['studio.example.com'])).toBe(true);
 	});
 
+	test('hosts given as a function are asked on each request, so a name the app takes while running counts', () => {
+		let names = [];
+		const hosts = () => names;
+
+		expect(ownHost(request('laptop.tail1234.ts.net'), hosts)).toBe(false);
+		names = ['laptop.tail1234.ts.net'];
+		expect(ownHost(request('laptop.tail1234.ts.net'), hosts)).toBe(true);
+	});
+
 	test('an address, localhost, a machine name, and names public DNS never answers for pass', () => {
 		for (const host of [
 			'192.168.1.5:8033',
