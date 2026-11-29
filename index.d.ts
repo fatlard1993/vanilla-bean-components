@@ -1022,6 +1022,8 @@ export interface WhiteboardOptions extends ComponentOptions {
 	height?: string;
 	/** Whether drawing is disabled (default: false) */
 	readOnly?: boolean;
+	/** One pen at a time: a second finger or a resting palm draws nothing while a stroke is under way (default: false) */
+	singlePointer?: boolean;
 	/** Predefined lines to render on the canvas */
 	lines?: Array<Record<string, any>>;
 	/** Custom throttle delay for draw events */

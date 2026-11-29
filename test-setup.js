@@ -67,6 +67,7 @@ HTMLCanvasElement.prototype.getContext = function () {
 		lineTo: () => {},
 		stroke: () => {},
 		fill: () => {},
+		arc: () => {},
 		fillRect: () => {},
 		clearRect: () => {},
 	};

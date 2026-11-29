@@ -57,3 +57,16 @@ The canvas element itself stays in the DOM and is immediately reusable for new d
 
 - destroying the board mid-stroke ends the gesture and forgets its pointers
   - new Subject({ appendTo: document.body }) captures w then w.elem.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: 1, clientY: 1 })) then w._gesture.active captures during then w.destroy() -> during === true && w._gesture.active === false && Object.keys(w.pointers).length === 0
+
+## A drawing game's pen
+
+Drawing games want one pen, a dot where it's tapped, and their own stroke kept while the picture is replaced by what the others drew, so each wrote these over the board.
+
+- a position is measured against the board's own box and scaled to its pixels, whatever the pointer is over
+  - new Subject({ width: "200px", height: "100px", appendTo: document.body }) captures w then w.elem.getBoundingClientRect = () => ({ left: 10, top: 20, width: 100, height: 50 }) -> JSON.stringify(w.getPosition({ clientX: 60, clientY: 45, offsetX: 3, offsetY: 3 })) === JSON.stringify({ x: 100, y: 50 })
+- with singlePointer a second finger draws nothing while the first is down
+  - new Subject({ singlePointer: true, appendTo: document.body }) captures w then w.elem.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: 1, clientY: 1 })) then w.elem.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 2, clientX: 5, clientY: 5 })) -> Object.keys(w.pointers).join() === "1"
+- a line of one point is drawn as a dot
+  - new Array() captures arcs then new Subject({ appendTo: document.body }) captures w then w.canvas.arc = (...a) => arcs.push(a) then w.drawLine({ color: "#000", width: 6, line: [{ x: 4, y: 4 }] }) -> arcs.length === 1 && arcs[0][2] === 3
+- a stroke under the pen is drawn again when the picture is replaced
+  - new Array() captures drawn then new Subject({ appendTo: document.body }) captures w then w.elem.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, pointerId: 1, clientX: 1, clientY: 1 })) then w.drawLine = l => drawn.push(l) then (w.options.lines = []) -> drawn.length === 1 && drawn[0].line.length === 1

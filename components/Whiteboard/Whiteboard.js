@@ -15,6 +15,8 @@ import { radius } from '../../theme/tokens';
  * @param {string} [options.width='200px'] - Canvas width
  * @param {string} [options.height='200px'] - Canvas height
  * @param {boolean} [options.readOnly=false] - Whether drawing is disabled
+ * @param {boolean} [options.singlePointer=false] - One pen at a time: a second finger or a resting palm draws nothing
+ *   while a stroke is under way
  * @param {Array<object>} [options.lines] - Predefined lines to render on the canvas
  * @param {number} [options.drawThrottle] - Custom throttle delay for draw events
  * @param {...(Component|HTMLElement|string)} children - Child elements to append
@@ -50,12 +52,14 @@ export default class Whiteboard extends Component {
 			set(value) {
 				this.canvas.clearRect(0, 0, this.elem.width, this.elem.height);
 				(value ?? []).forEach(line => this.drawLine(line));
+				this._redrawStrokes();
 			},
 		},
 		// Drawing config read from this.options during draw interactions
 		color: { default: '#000' },
 		lineWidth: { default: 3 },
 		readOnly: { default: false },
+		singlePointer: { default: false },
 		drawThrottle: {},
 	};
 
@@ -103,12 +107,20 @@ export default class Whiteboard extends Component {
 		this.elem.addEventListener('pointerdown', event => this.interactionInit(event), { signal: this.signal });
 	}
 
-	getPosition({ offsetX, offsetY }) {
-		return { x: Math.round(offsetX * 1000) / 1000, y: Math.round(offsetY * 1000) / 1000 };
+	// Where a pointer is on the drawing, in the canvas's own pixels: measured against the canvas's box, since an event's
+	// offsetX is relative to whatever it's over, and scaled where the canvas is drawn at another size than it holds
+	getPosition({ clientX, clientY }) {
+		const box = this.elem.getBoundingClientRect();
+		const scaleX = box.width ? this.elem.width / box.width : 1;
+		const scaleY = box.height ? this.elem.height / box.height : 1;
+		const round = value => Math.round(value * 1000) / 1000;
+
+		return { x: round((clientX - box.left) * scaleX), y: round((clientY - box.top) * scaleY) };
 	}
 
 	interactionInit(event) {
 		if (this.options.readOnly) return;
+		if (this.options.singlePointer && this._gesture.active) return;
 
 		event.preventDefault();
 
@@ -157,11 +169,28 @@ export default class Whiteboard extends Component {
 		this.canvas.lineJoin = 'round';
 		this.canvas.lineCap = 'round';
 
+		// A line that never left its first point is a dot: a stroke of no length draws nothing in some browsers
+		if (line.every(({ x, y }) => x === line[0].x && y === line[0].y)) {
+			this.canvas.fillStyle = color;
+			this.canvas.beginPath();
+			this.canvas.arc(line[0].x, line[0].y, width / 2, 0, Math.PI * 2);
+			this.canvas.fill();
+
+			return;
+		}
+
 		this.canvas.beginPath();
 		this.canvas.moveTo(line[0].x, line[0].y);
 		line.forEach(({ x, y }) => this.canvas.lineTo(x, y));
 		this.canvas.stroke();
 		if (cap) this.canvas.closePath();
+	}
+
+	// The strokes still under a pen, drawn again over a picture that was just replaced (the lines the others sent), so
+	// what's being drawn doesn't vanish until it's lifted
+	_redrawStrokes() {
+		for (const { line } of Object.values(this._gesture?.pointers ?? {}))
+			this.drawLine({ color: this.options.color, width: this.options.lineWidth, line, cap: false });
 	}
 
 	// Sizing the canvas blanks it; the lines it was given are drawn again
