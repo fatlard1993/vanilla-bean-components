@@ -31,18 +31,20 @@ A dialog's buttons are usually just labels, so a string is enough; a button that
 - a dialog with no explicit parent attaches to the document body, since a modal belongs to the page rather than to its opener
   - new Subject({}) captures d -> d.elem.parentElement === document.body
 - a numeric `autoOpen` is the delay in milliseconds; `true` takes the small default instead of waiting
-  - new Subject({ autoOpen: 400 }) captures slow then new Subject({ autoOpen: true }) captures quick then await new Promise(r => setTimeout(r, 120)) then slow.elem.open captures slowEarly then quick.elem.open captures quickEarly then await new Promise(r => setTimeout(r, 400)) -> slowEarly === false && quickEarly === true && slow.elem.open === true
+  - new Subject({ autoOpen: 400 }) captures slow -> slow opens after 400ms
+  - new Subject({ autoOpen: true }) captures quick then wait 100ms -> quick is open
 
 ## A closed dialog leaves the page
 
 Dialogs are made for one question and thrown away, so a closed one is destroyed once its fade-out ends rather than left in the document for every caller to remove. A dialog meant to be shown again says so.
 
 - closing a dialog destroys it after its close animation, however it was closed
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.open() then d.close() then await new Promise(r => setTimeout(r, 50)) -> d.elem.isConnected === false
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.elem.getAnimations = () => [{ finished: new Promise(r => setTimeout(r, 200)) }] then d.open() then d.close() -> d leaves after 200ms
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.open() then d.elem.close() -> d is gone
 - `removeOnClose: false` keeps a dialog to open again
-  - new Subject({ autoOpen: false, removeOnClose: false, appendTo: document.body }) captures d then d.open() then d.close() then await new Promise(r => setTimeout(r, 50)) then d.open() -> d.elem.isConnected === true && d.elem.open === true
+  - new Subject({ autoOpen: false, removeOnClose: false, appendTo: document.body }) captures d then d.open() then d.close() then wait 50ms then d.open() -> d stays && d stays open
 - a dialog opened again before it finished closing stays
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.open() then d.close() then d.open() then await new Promise(r => setTimeout(r, 50)) -> d.elem.isConnected === true
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.elem.getAnimations = () => [{ finished: new Promise(r => setTimeout(r, 200)) }] then d.open() then d.close() then wait 100ms then d.open() -> d stays && d stays open
 
 ## A yes-or-no question is one call
 
@@ -56,7 +58,7 @@ The confirming button comes second: a dialog focuses its first button, so a refl
 ## isOpen says whether the dialog is open
 
 - closed by default, open after open()
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.isOpen captures before then d.open() -> before === false && d.isOpen === true
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures d then d.isOpen captures before then d.open() -> before === false && d is open
 
 ## The Escape that closes a dialog stays the dialog's
 

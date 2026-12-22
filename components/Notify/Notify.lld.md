@@ -14,31 +14,32 @@ Transient notification that self-destructs. The design choice is that click-to-d
 Notifications are temporary and should be easy to clear, so there is no separate close button to aim at.
 
 - a click anywhere on the notification dismisses it, its body included, rather than only on a dedicated control
-  - new Subject({ textContent: "hi", appendTo: document.body }) captures n then n.elem.isConnected captures shown then n.elem.click() -> shown === true && n.elem.isConnected === false
+  - new Subject({ textContent: "hi", appendTo: document.body }) captures n then n.elem.isConnected captures shown then n.elem.click() -> shown === true && n is gone
+  - new Subject({ textContent: "hi", appendTo: document.body }) captures n then n.elem.append(document.createElement("b")) then n.elem.lastChild.click() -> n is gone
 
 ## Manual dismiss cancels a pending timeout - no duplicate destroy fires
 
 - when a `timeout` is set and the user dismisses manually before it fires, the timer is cancelled so a second destroy call after the component is already gone cannot happen
-  - new Array() captures calls then new Subject({ timeout: 50, appendTo: document.body, textContent: "hi" }) captures n then n.destroy = (...a) => { calls.push(1); return Object.getPrototypeOf(n).destroy.call(n, ...a); } then n.elem.click() then await new Promise(r => setTimeout(r, 160)) -> calls.length === 1
+  - new Array() captures calls then new Subject({ timeout: 50, autoOpen: false, appendTo: document.body, textContent: "hi" }) captures n then n.destroy = (...a) => { calls.push(1); return Object.getPrototypeOf(n).destroy.call(n, ...a); } then n.open() then n.elem.click() then wait 160ms -> calls.length === 1
 
 ## Severity decides how assertively the notification announces
 
 A screen reader interrupts for `alert` and waits for a quiet moment for `status`. Dangers and warnings are worth interrupting for; a success or an informational note is not, and interrupting for those trains people to ignore the ones that matter.
 
 - `danger` and `warning` announce as alerts; every other intent announces politely
-  - new Subject({ intent: "danger", content: "m", appendTo: document.body }) captures err then new Subject({ intent: "warning", content: "m", appendTo: document.body }) captures warn then new Subject({ intent: "success", content: "m", appendTo: document.body }) captures ok then new Subject({ intent: "info", content: "m", appendTo: document.body }) captures info -> err.elem.getAttribute("role") === "alert" && warn.elem.getAttribute("role") === "alert" && ok.elem.getAttribute("role") === "status" && info.elem.getAttribute("role") === "status"
+  - new Subject({ intent: "danger", content: "m", appendTo: document.body }) captures err then new Subject({ intent: "warning", content: "m", appendTo: document.body }) captures warn then new Subject({ intent: "success", content: "m", appendTo: document.body }) captures ok then new Subject({ intent: "info", content: "m", appendTo: document.body }) captures info -> err announces assertively && warn announces assertively && ok announces politely && info announces politely
 
 - a falsy `timeout` means the notification stays until something dismisses it; a positive one dismisses it that long after it opens
-  - new Subject({ content: "stay", timeout: 0, autoOpen: false, appendTo: document.body }) captures kept then new Subject({ content: "go", timeout: 30, autoOpen: false, appendTo: document.body }) captures going then kept.open() then going.open() then await new Promise(r => setTimeout(r, 90)) -> kept.elem.isConnected === true && going.elem.isConnected === false
+  - new Subject({ content: "stay", timeout: 0, autoOpen: false, appendTo: document.body }) captures kept then new Subject({ content: "go", timeout: 30, autoOpen: false, appendTo: document.body }) captures going then kept.open() then going.open() -> kept stays && going leaves after 30ms
 - the timeout counts from opening, not from rendering: a toast waiting for its open() is still there to open
-  - new Subject({ content: "later", timeout: 20, autoOpen: false, appendTo: document.body }) captures waiting then await new Promise(r => setTimeout(r, 60)) -> waiting.elem.isConnected === true
+  - new Subject({ content: "later", timeout: 20, autoOpen: false, appendTo: document.body }) captures waiting then wait 60ms then waiting.open() -> waiting leaves after 20ms
 
 ## Severity also decides how long it stays
 
 A success or an informational note says something that needs no answer, so it leaves on its own. A warning or a danger may need acting on, so it waits to be tapped. A `timeout` given, zero included, overrides either.
 
 - info and success dismiss themselves after four seconds; warning and danger stay until dismissed
-  - new Subject({ intent: "info", autoOpen: false, appendTo: document.body }) captures info then new Subject({ intent: "danger", autoOpen: false, appendTo: document.body }) captures error -> info.options.timeout === 4000 && error.options.timeout === 0
+  - new Subject({ intent: "info", autoOpen: false, appendTo: document.body }) captures info then info.open() then new Subject({ intent: "success", autoOpen: false, appendTo: document.body }) captures success then success.open() then new Subject({ intent: "warning", autoOpen: false, appendTo: document.body }) captures warning then warning.open() then new Subject({ intent: "danger", autoOpen: false, appendTo: document.body }) captures danger then danger.open() -> info leaves after 4s && success leaves after 4s && warning stays && danger stays
 
 ## Toasts placed at no point stack in a corner
 
@@ -55,13 +56,13 @@ Without an `x` and `y`, a notification joins a stack in the bottom-right corner,
 A toast that says something was deleted is the right place to undo it. The action runs once, however many times it's pressed, and the toast leaves when it's done; an action that reports it couldn't finish keeps the toast so it can be tried again.
 
 - an action's handler gets the toast, and the toast closes once the handler settles; returning false keeps it
-  - new Array() captures calls then new Subject({ content: "m", actions: [{ textContent: "Undo", onPointerPress: n => { calls.push(n); } }], appendTo: document.body }) captures n then n.elem.querySelector(".notify-actions button").click() then await new Promise(r => setTimeout(r, 20)) -> calls[0] === n && n.elem.isConnected === false
-  - new Subject({ content: "m", actions: [{ textContent: "Retry", onPointerPress: () => false }], appendTo: document.body }) captures n then n.elem.querySelector(".notify-actions button").click() then await new Promise(r => setTimeout(r, 20)) -> n.elem.isConnected === true
+  - new Array() captures calls then new Subject({ content: "m", timeout: 0, autoOpen: false, actions: [{ textContent: "Undo", onPointerPress: n => { calls.push(n); return new Promise(r => setTimeout(r, 500)); } }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector(".notify-actions button").click() -> calls[0] === n && n leaves after 500ms
+  - new Subject({ content: "m", timeout: 0, autoOpen: false, actions: [{ textContent: "Retry", onPointerPress: () => false }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector(".notify-actions button").click() -> n stays
 
 ## A hand on the toast holds it
 
 - a pointer over the toast holds its timeout
-  - new Subject({ content: "m", timeout: 30, autoOpen: false, appendTo: document.body }) captures n then n.open() then n.elem.dispatchEvent(new Event("pointerenter")) then await new Promise(r => setTimeout(r, 90)) -> n.elem.isConnected === true
+  - new Subject({ content: "m", timeout: 30, autoOpen: false, appendTo: document.body }) captures n then n.open() then n.elem.dispatchEvent(new Event("pointerenter")) -> n stays
 
 ## Beside actions, the message is its own element, whichever way it was given
 
@@ -71,13 +72,13 @@ A toast that says something was deleted is the right place to undo it. The actio
 ## A hold is let go only when nothing else is holding
 
 - focus moving between the toast's own buttons keeps it held
-  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }, { textContent: "B" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelectorAll("button")[0].focus() then n.elem.querySelectorAll("button")[0].dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: n.elem.querySelectorAll("button")[1] })) -> n._paused === true
+  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }, { textContent: "B" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector("button").focus() then n.elem.querySelector("button").dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: n.elem.querySelectorAll("button")[1] })) -> n stays
 - focus leaving the toast lets it go
-  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector("button").focus() then n.elem.querySelector("button").dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null })) -> n._paused === false
+  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector("button").focus() then wait 60ms then n.elem.querySelector("button").dispatchEvent(new FocusEvent("focusout", { bubbles: true, relatedTarget: null })) -> n leaves
 - the pointer leaving while focus is inside keeps it held
-  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector("button").focus() then n.elem.dispatchEvent(new Event("pointerleave")) -> n._paused === true
+  - new Subject({ timeout: 30, autoOpen: false, actions: [{ textContent: "A" }], appendTo: document.body }) captures n then n.open() then n.elem.querySelector("button").focus() then n.elem.dispatchEvent(new Event("pointerleave")) -> n stays
 - a toast with no clock is not paused by a hand over it
-  - new Subject({ timeout: 0, autoOpen: false, appendTo: document.body }) captures n then n.open() then n.elem.dispatchEvent(new Event("pointerenter")) -> n._paused !== true
+  - new Subject({ timeout: 0, autoOpen: false, appendTo: document.body }) captures n then n.open() then n.elem.dispatchEvent(new Event("pointerenter")) then n.elem.dispatchEvent(new Event("pointerleave")) -> n stays
 
 ## The same message said again is counted, not stacked
 
@@ -87,11 +88,11 @@ intent, the same words, no actions) is counted on that one instead, and its cloc
 about one thing in particular, so two of them are never the same.
 
 - a repeat isn't shown; the one showing counts it
-  - new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures first then first.open() then new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures again then again.open() then new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures third then third.open() -> again.elem.isConnected === false && third.elem.isConnected === false && first.elem.querySelector(".notify-count").textContent === "×3"
+  - new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures first then first.open() then new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures again then again.open() then new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures third then third.open() -> again is gone && third is gone && first.elem.querySelector(".notify-count").textContent === "×3"
 - other words, another intent, or actions make it a different toast
-  - new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ intent: "warning", content: "Offline", autoOpen: false, appendTo: document.body }) captures b then b.open() then new Subject({ intent: "danger", content: "Deleted", actions: [{ textContent: "Undo" }], autoOpen: false, appendTo: document.body }) captures c then c.open() then new Subject({ intent: "danger", content: "Deleted", actions: [{ textContent: "Undo" }], autoOpen: false, appendTo: document.body }) captures d then d.open() -> b.elem.isConnected && c.elem.isConnected && d.elem.isConnected && a.elem.querySelector(".notify-count") === null
+  - new Subject({ intent: "danger", content: "Offline", autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ intent: "warning", content: "Offline", autoOpen: false, appendTo: document.body }) captures b then b.open() then new Subject({ intent: "danger", content: "Deleted", actions: [{ textContent: "Undo" }], autoOpen: false, appendTo: document.body }) captures c then c.open() then new Subject({ intent: "danger", content: "Deleted", actions: [{ textContent: "Undo" }], autoOpen: false, appendTo: document.body }) captures d then d.open() -> b is there && c is there && d is there && a.elem.querySelector(".notify-count") === null
 - a repeat starts the clock over
-  - new Subject({ content: "Saved", timeout: 60, autoOpen: false, appendTo: document.body }) captures first then first.open() then await new Promise(r => setTimeout(r, 40)) then new Subject({ content: "Saved", timeout: 60, autoOpen: false, appendTo: document.body }) captures again then again.open() then await new Promise(r => setTimeout(r, 40)) -> first.elem.isConnected === true
+  - new Subject({ content: "Saved", timeout: 60, autoOpen: false, appendTo: document.body }) captures first then first.open() then wait 40ms then new Subject({ content: "Saved", timeout: 60, autoOpen: false, appendTo: document.body }) captures again then again.open() -> first leaves after 60ms
 
 ## The stack shows the newest three
 
@@ -117,7 +118,7 @@ A message far from what caused it has to be found, and in the corner it can cove
   - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures next then document.body.append(b, next) then b.getBoundingClientRect = () => ({ top: 100, bottom: 130, left: 10, right: 110, width: 100, height: 30 }) then next.getBoundingClientRect = () => ({ top: 136, bottom: 166, left: 10, right: 400, width: 390, height: 30 }) then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures n then Object.defineProperties(n.elem, { offsetWidth: { value: 200 }, offsetHeight: { value: 40 } }) then n.open() -> n.elem.classList.contains("anchored") && n.elem.style.left === "116px" && n.elem.style.top === "95px"
   - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures everywhere then document.body.append(b, everywhere) then b.getBoundingClientRect = () => ({ top: 100, bottom: 130, left: 10, right: 110, width: 100, height: 30 }) then everywhere.getBoundingClientRect = () => ({ top: 0, bottom: 5000, left: 0, right: 5000, width: 5000, height: 5000 }) then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures n then Object.defineProperties(n.elem, { offsetWidth: { value: 200 }, offsetHeight: { value: 40 } }) then n.open() then everywhere.remove() -> n.elem.classList.contains("stacked")
 - the same message twice at one anchor is counted there; at another anchor it is its own toast
-  - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures c then document.body.append(b, c) then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures first then first.open() then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures again then again.open() then new Subject({ content: "Saved", anchor: c, autoOpen: false, appendTo: document.body }) captures elsewhere then elsewhere.open() -> again.elem.isConnected === false && first.elem.querySelector(".notify-count").textContent === "×2" && elsewhere.elem.isConnected === true
+  - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures c then document.body.append(b, c) then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures first then first.open() then new Subject({ content: "Saved", anchor: b, autoOpen: false, appendTo: document.body }) captures again then again.open() then new Subject({ content: "Saved", anchor: c, autoOpen: false, appendTo: document.body }) captures elsewhere then elsewhere.open() -> again is gone && first.elem.querySelector(".notify-count").textContent === "×2" && elsewhere is there
 - the outcome of a toast's own action shows where that toast was
   - new Array() captures held then document.createElement("button") captures b then document.body.append(b) then new Subject({ content: "Deleted", anchor: b, actions: [{ textContent: "Undo", onPointerPress: () => false }], autoOpen: false, appendTo: document.body }) captures n then n.open() then n.elem.querySelector(".notify-actions button").click() then new Subject({ content: "Restored", autoOpen: false, appendTo: document.body }) captures after then after.open() -> after._anchor === b
 
@@ -131,4 +132,4 @@ A message far from what caused it has to be found, and in the corner it can cove
 Beside its anchor a toast covers what's around it, and a warning stays until it's pressed. A press anywhere else means the person has moved on, so a toast still beside what they pressed before goes to the corner stack, where it waits without covering anything.
 
 - a press elsewhere sends an anchored toast to the stack; a press on its own anchor leaves it
-  - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures other then document.body.append(b, other) then new Subject({ intent: "warning", content: "Deleted", anchor: b, autoOpen: false, appendTo: document.body }) captures n then n.open() then b.click() then n.elem.classList.contains("anchored") captures stayed then other.click() -> stayed === true && n.elem.classList.contains("stacked") && n.elem.style.top === "" && n.elem.isConnected
+  - new Array() captures held then document.createElement("button") captures b then document.createElement("button") captures other then document.body.append(b, other) then new Subject({ intent: "warning", content: "Deleted", anchor: b, autoOpen: false, appendTo: document.body }) captures n then n.open() then b.click() then n.elem.classList.contains("anchored") captures stayed then other.click() -> stayed === true && n.elem.classList.contains("stacked") && n.elem.style.top === "" && n is there

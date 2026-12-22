@@ -50,6 +50,17 @@ describe('Popover', () => {
 
 			expect(popover.isOpen).toBe(true);
 		});
+
+		test('removed before autoOpen comes due, it never opens', async () => {
+			const popover = new Popover({ autoOpen: 30, appendTo: container });
+			const open = spyOn(popover, 'open');
+
+			await new Promise(resolve => setTimeout(resolve, 5));
+			popover.elem.remove();
+			await new Promise(resolve => setTimeout(resolve, 60));
+
+			expect(open).not.toHaveBeenCalled();
+		});
 	});
 
 	describe('outsideClose', () => {

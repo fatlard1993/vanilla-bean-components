@@ -17,7 +17,7 @@ Native popover element with edge-aware placement. The design decision: position 
 
 - `autoOpen: true` queues `open()` after 200ms; failing immediately would break when the popover's anchor isn't yet in the DOM
   - does a popover with autoOpen not open synchronously on construction?
-  - new Subject({ autoOpen: true, state: "manual", uniqueId: true, appendTo: document.body }) captures cancelled then new Subject({ autoOpen: true, state: "manual", uniqueId: true, appendTo: document.body }) captures control then await new Promise(r => setTimeout(r, 40)) then Object.keys(cancelled.cleanup) captures armed then cancelled.processCleanup() then await new Promise(r => setTimeout(r, 320)) -> armed.includes("autoOpen") && cancelled.elem.style.display !== "block" && control.elem.style.display === "block"
+  - new Subject({ autoOpen: true, appendTo: document.body }) captures p -> p opens after 200ms
 
 ## Manual and auto state are distinct dismiss models
 
@@ -29,11 +29,12 @@ Native popover element with edge-aware placement. The design decision: position 
 - with no parent given, it is appended to the body
   - new Subject({ autoOpen: false }) captures p -> p.elem.parentElement === document.body
 - autoOpen false opens nothing, however long it waits
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then await new Promise(r => setTimeout(r, 260)) -> p.isOpen === false
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p -> p stays closed
 - the platform opening it (a popovertarget button) is known: isOpen follows the toggle
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.isOpen captures before then p.elem.dispatchEvent(Object.assign(new Event("toggle"), { newState: "open" })) -> before === false && p.isOpen === true
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.isOpen captures before then p.elem.dispatchEvent(Object.assign(new Event("toggle"), { newState: "open" })) -> before === false && p is open
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open() then p.elem.dispatchEvent(Object.assign(new Event("toggle"), { newState: "closed" })) -> p is closed
 - half a point places nothing
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 10 }) -> p.elem.style.left === "" && p.isOpen === true
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 10 }) -> p.elem.style.left === "" && p is open
 
 ## A point given to open() places the popover
 
@@ -47,4 +48,4 @@ A popover opened from a button hangs from it and answers to it: the same button 
 - open({ anchor }) hangs it under the button and marks the button as opening a dialog, open
   - new Subject({ autoOpen: false, appendTo: document.body }) captures p then document.body.appendChild(document.createElement("button")) captures b then (b.getBoundingClientRect = () => ({ left: 100, right: 160, top: 50, bottom: 80, width: 60, height: 30 })) then p.open({ anchor: b }) -> p.elem.style.left === "100px" && p.elem.style.top === "84px" && b.getAttribute("aria-haspopup") === "dialog" && b.getAttribute("aria-expanded") === "true"
 - opened again from the same anchor, it closes, and the button says so
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then document.body.appendChild(document.createElement("button")) captures b then p.open({ anchor: b }) then p.open({ anchor: b }) -> p.isOpen === false && b.getAttribute("aria-expanded") === "false"
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then document.body.appendChild(document.createElement("button")) captures b then p.open({ anchor: b }) then p.open({ anchor: b }) -> p is closed && b.getAttribute("aria-expanded") === "false"
