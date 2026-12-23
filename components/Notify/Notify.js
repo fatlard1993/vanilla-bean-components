@@ -553,6 +553,11 @@ export default class Notify extends StyledPopover {
 		return beside ? anchored.filter(notify => notify._anchor === beside) : stack;
 	}
 
+	// Shown beside its anchor, not opened by it, so it says nothing of the anchor's own state
+	_setAnchor(anchor) {
+		this._anchor = anchor ?? null;
+	}
+
 	_toStack() {
 		anchored.splice(anchored.indexOf(this), 1);
 		layOutAnchor(this._anchor);
