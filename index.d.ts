@@ -813,9 +813,9 @@ export interface PopoverOptions extends IconOptions {
 	autoOpen?: boolean | number;
 	/** Hears `close`, however it closed: close(), a light dismiss, a press outside */
 	onClose?: (...args: any[]) => any;
-	/** X position for the popover */
+	/** X of its own point, with `y`: where an open() given no point or anchor places it */
 	x?: number;
-	/** Y position for the popover */
+	/** Y of its own point */
 	y?: number;
 	/** Maximum width in pixels (default: 264) */
 	maxWidth?: number;
@@ -833,7 +833,7 @@ export declare class Popover extends Icon {
 	constructor(options?: PopoverOptions, ...children: Array<Elem | HTMLElement | string>);
 	/** Whether the popover is open. */
 	readonly isOpen: boolean;
-	/** Opens the popover: hung from an anchor when one is given (opening it again from the same anchor closes it), or placed at a point. */
+	/** Opens the popover: hung from an anchor when one is given (opening it again from the same anchor closes it), or placed at a point: the one given, or else its own `x` and `y`. */
 	open(options?: Record<string, any>): void;
 	/** Closes the popover, announcing `close` if it was open. */
 	close(): void;

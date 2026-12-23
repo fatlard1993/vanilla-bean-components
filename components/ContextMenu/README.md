@@ -74,7 +74,7 @@ Everything else is a Popover option.
 ## Methods
 
 ```js
-menu.open({ x, y }); // open at a point; without one it opens where it last was
+menu.open({ x, y }); // open at a point; without one, at its own x and y, or else where it last was
 menu.open({ anchor }); // open under an element, or close if it's already open from there
 menu.close();
 menu.isOpen; // whether it's open

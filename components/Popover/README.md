@@ -24,6 +24,14 @@ Opened from a button, give it the button: `popover.open({ anchor: button })` han
 
 Given `x` and `y` (as options, or to `open()`), it sits just below and right of the point. Near the right edge it opens to the left of it instead, near the bottom above it, and a point off the viewport is moved onto it first. `maxWidth` and `maxHeight` size it, and the edges it keeps clear of are the `viewport` element's.
 
+Each `open()` places it again, so it fits the window as it is then:
+
+- given a point or an anchor, there
+- given neither, at its own `x` and `y`, even if it last opened somewhere else
+- given neither and with no `x` and `y` of its own, wherever it was last placed
+
+Opened by the browser instead (a `popovertarget` button), it shows wherever it was last placed.
+
 ## Dismissing
 
 With `state: 'manual'` (the default) it stays until `close()`. `outsideClose: true` also closes it on a press outside it, once that press has been handled, so a button that toggles it decides first. `state: 'auto'` hands dismissal to the browser: Escape, or a press elsewhere, and only one open at a time. However it closes, it announces `close`, so `onClose` hears every way out.
@@ -35,7 +43,7 @@ With `state: 'manual'` (the default) it stays until `close()`. `outsideClose: tr
 | `content`      | `string\|Component` | -            | What it shows                                                 |
 | `autoOpen`     | `boolean\|number`   | `true`       | Open once it's added to the page; a number is the delay in ms |
 | `onClose`      | `Function`          | -            | Hears `close`, however it closed                              |
-| `x`, `y`       | `number`            | -            | The point to place it at                                      |
+| `x`, `y`       | `number`            | -            | Its own point, where an `open()` given none places it         |
 | `maxWidth`     | `number`            | `264`        | Widest it may be, in pixels                                   |
 | `maxHeight`    | `number`            | `132`        | Tallest it may be, in pixels                                  |
 | `outsideClose` | `boolean`           | `false`      | A press outside closes it                                     |
@@ -46,7 +54,7 @@ With `state: 'manual'` (the default) it stays until `close()`. `outsideClose: tr
 ## Methods
 
 ```js
-popover.open({ anchor?, x?, y?, maxWidth?, maxHeight? }?) // Opens it: under the anchor (again from it, closes), or at the point
+popover.open({ anchor?, x?, y?, maxWidth?, maxHeight? }?) // Opens it: under the anchor (again from it, closes), at the point, or at its own
 popover.close()                                  // Closes it, announcing close if it was open
 popover.isOpen                                   // Whether it's open
 ```

@@ -48,8 +48,8 @@ const boundsOf = elem => {
  * @param {boolean|number} [options.autoOpen=true] - Open a moment after it's added to the page; a number is that
  *   moment in milliseconds, false waits for open()
  * @param {Function} [options.onClose] - Hears `close`, however it closed: close(), a light dismiss, a press outside
- * @param {number} [options.x] - X position for the popover
- * @param {number} [options.y] - Y position for the popover
+ * @param {number} [options.x] - X of its own point, with `y`: where an open() given no point or anchor places it
+ * @param {number} [options.y] - Y of its own point
  * @param {number} [options.maxWidth=264] - Maximum width in pixels
  * @param {number} [options.maxHeight=132] - Maximum height in pixels
  * @param {HTMLElement} [options.viewport] - Viewport element for edge detection
@@ -163,7 +163,7 @@ export default class Popover extends StyledIcon {
 
 	/**
 	 * Opens the popover: hung from an anchor when one is given (opening it again from the same anchor closes it), or
-	 * placed at a point.
+	 * placed at a point: the one given, or else its own `x` and `y`.
 	 * @param {object} [options] - Position and sizing: { anchor, x, y, maxWidth, maxHeight }
 	 */
 	open(options) {
@@ -177,8 +177,12 @@ export default class Popover extends StyledIcon {
 			return;
 		}
 
-		// Placed only by a whole point: half of one would place it at NaN
-		if (!anchor && options?.x !== undefined && options?.y !== undefined) this.edgeAwarePlacement(options);
+		// Placed only by a whole point: half of one would place it at NaN. Given none, it goes back to its own, measured
+		// again: the window may have changed since, or it may have opened elsewhere
+		if (!anchor) {
+			if (options?.x !== undefined && options?.y !== undefined) this.edgeAwarePlacement(options);
+			else this._placeAtPoint();
+		}
 
 		if (!this.elem.isConnected) return;
 

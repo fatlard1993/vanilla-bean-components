@@ -82,6 +82,22 @@ describe('ContextMenu', () => {
 		expect(menu.isOpen).toBe(false);
 	});
 
+	test('opened again at no point, it goes back to its own, or stays where it last was without one', async () => {
+		const reopened = async options => {
+			const { menu } = await open(options);
+			const placed = () => [menu.elem.style.left, menu.elem.style.top];
+			const last = placed();
+
+			menu.close();
+			menu.open();
+
+			return { last, now: placed() };
+		};
+
+		expect(await reopened({ x: 200, y: 100 })).toEqual({ last: ['32px', '32px'], now: ['212px', '112px'] });
+		expect(await reopened()).toEqual({ last: ['32px', '32px'], now: ['32px', '32px'] });
+	});
+
 	describe('under a button', () => {
 		const anchored = async (items = [{ textContent: 'Rename', onPointerPress: () => {} }]) => {
 			const button = new Button({ textContent: 'More', appendTo: container });
