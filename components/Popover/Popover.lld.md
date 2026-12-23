@@ -9,9 +9,10 @@ Native popover element with edge-aware placement. The design decision: position 
 **browser:** true
 
 - when the popover would overflow an edge, the position flips; this calculation runs on each `open()` call so it stays accurate as the page scrolls or resizes
-  - new Subject({ ...{ maxWidth: 264, maxHeight: 132, state: "manual", outsideClose: false, autoOpen: false, uniqueId: true }, x: 10, y: 10 }) captures near then near.open() then new Subject({ ...{ maxWidth: 264, maxHeight: 132, state: "manual", outsideClose: false, autoOpen: false, uniqueId: true }, x: window.innerWidth - 10, y: 10 }) captures far then far.open() -> near.elem.style.left !== "unset" && far.elem.style.left === "unset" && far.elem.style.right !== "unset"
+  - new DOMRect(200, 200) captures point then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) -> p is just right of point && p is just below point
+  - new DOMRect(window.innerWidth - 10, window.innerHeight - 10) captures corner then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) then p.close() then p.open({ x: window.innerWidth - 10, y: window.innerHeight - 10 }) -> p is just left of corner && p is just above corner && p is on screen
 - a point off the viewport is pulled onto it, so the popover is never placed out of sight
-  - new Subject({ ...{ maxWidth: 100, maxHeight: 40, state: "manual", outsideClose: false, autoOpen: false, uniqueId: true }, viewport: { getBoundingClientRect: () => ({ left: 0, top: 0, right: 400, bottom: 300 }) }, x: -500, y: -200 }) captures p then p.open() -> p.elem.style.left === "12px" && p.elem.style.top === "12px"
+  - new Array() captures held then document.documentElement.style.height = "100%" then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
 
 ## autoOpen fires after a short delay, not immediately
 
@@ -38,14 +39,18 @@ Native popover element with edge-aware placement. The design decision: position 
 
 ## A point given to open() places the popover
 
+**browser:** true
+
 - open({ x, y }) places it just below and right of the point
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then (document.documentElement.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1920, bottom: 1080 })) then p.open({ x: 100, y: 100 }) then delete document.documentElement.getBoundingClientRect -> p.elem.style.left === "112px" && p.elem.style.top === "112px"
+  - new DOMRect(100, 100) captures point then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 100, y: 100 }) -> p is just below point && p is just right of point
 
 ## An anchor given to open() ties the popover to its button
+
+**browser:** true
 
 A popover opened from a button hangs from it and answers to it: the same button closes it, and the button says the popover is open, so assistive tech knows what it does. ContextMenu inherits the same anchoring, saying menu where a popover says dialog.
 
 - open({ anchor }) hangs it under the button and marks the button as opening a dialog, open
-  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then document.body.appendChild(document.createElement("button")) captures b then (b.getBoundingClientRect = () => ({ left: 100, right: 160, top: 50, bottom: 80, width: 60, height: 30 })) then p.open({ anchor: b }) -> p.elem.style.left === "100px" && p.elem.style.top === "84px" && b.getAttribute("aria-haspopup") === "dialog" && b.getAttribute("aria-expanded") === "true"
+  - new Subject({ autoOpen: false, appendTo: document.body }) captures p then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; left: 400px; top: 300px; width: 60px; height: 30px" }) captures b then document.body.append(b) then p.open({ anchor: b }) -> p is just below b && b.getAttribute("aria-haspopup") === "dialog" && b.getAttribute("aria-expanded") === "true"
 - opened again from the same anchor, it closes, and the button says so
   - new Subject({ autoOpen: false, appendTo: document.body }) captures p then document.body.appendChild(document.createElement("button")) captures b then p.open({ anchor: b }) then p.open({ anchor: b }) -> p is closed && b.getAttribute("aria-expanded") === "false"
