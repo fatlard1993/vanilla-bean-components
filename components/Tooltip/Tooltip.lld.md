@@ -33,6 +33,26 @@ button at the top of a phone gets its hint below), and either way it stays a mar
 - opened at a point, it goes to the point
   - new Subject({ textContent: "tip", position: "bottom", appendTo: document.body }) captures t then (document.documentElement.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1920, bottom: 1080 })) then t.open({ x: 10, y: 10 }) then delete document.documentElement.getBoundingClientRect -> t.elem.style.left === "22px" && t.elem.style.top === "22px"
 
+## On the page, it lands beside what it explains
+
+**browser:** true
+
+The arithmetic above is checked against boxes a check made up. These ask a laid-out page where the tooltip ended up.
+
+- `top`, `bottom`, `left` and `right` sit just off that side
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; top: 300px" }) captures b then document.body.append(b) then new Subject({ textContent: "tip", position: "top", appendTo: b }) captures above then above.open() then new Subject({ textContent: "tip", position: "bottom", appendTo: b }) captures below then below.open() then new Subject({ textContent: "tip", position: "left", appendTo: b }) captures before then before.open() then new Subject({ textContent: "tip", position: "right", appendTo: b }) captures after then after.open() -> above is just above b && below is just below b && before is just left of b && after is just right of b
+- a corner position reaches out from that corner, clear of the element's middle
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; top: 300px" }) captures b then document.body.append(b) then new DOMRect(410, 310, 40, 10) captures middle then new Subject({ textContent: "tip", position: "topLeft", appendTo: b }) captures a then a.open() then new Subject({ textContent: "tip", position: "topRight", appendTo: b }) captures c then c.open() then new Subject({ textContent: "tip", position: "bottomLeft", appendTo: b }) captures d then d.open() then new Subject({ textContent: "tip", position: "bottomRight", appendTo: b }) captures e then e.open() -> a is just above middle && a is just left of middle && c is just above middle && c is just right of middle && d is just below middle && d is just left of middle && e is just below middle && e is just right of middle
+- at an edge of the screen it takes the side across, or slides along to stay on
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; top: 0" }) captures b then document.body.append(b) then new Subject({ textContent: "tip", position: "top", appendTo: b }) captures t then t.open() -> t is just below b && t is on screen
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; right: 0; top: 300px" }) captures b then document.body.append(b) then new Subject({ textContent: "tip", position: "right", appendTo: b }) captures t then t.open() -> t is just left of b && t is on screen
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 0; top: 300px" }) captures b then document.body.append(b) then new Subject({ textContent: "A hint a good deal wider than its button", position: "top", appendTo: b }) captures t then t.open() -> t is just above b && t is on screen
+- on a scrolled page it is beside the element where that is on the screen now
+  - new Array() captures held then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: absolute; left: 400px; top: 1500px" }) captures b then document.body.append(b) then window.scrollTo(0, 1200) then new Subject({ textContent: "tip", position: "bottom", appendTo: b }) captures t then t.open() -> t is just below b && t is on screen
+- opened at a point it stays in the window, however tall the page is
+  - new DOMRect(200, window.innerHeight - 10) captures low then new Subject({ textContent: "tip", appendTo: document.body }) captures t then t.open({ x: 200, y: window.innerHeight - 10 }) -> t is just above low && t is on screen
+  - new DOMRect(200, window.innerHeight - 10) captures low then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then new Subject({ textContent: "tip", appendTo: document.body }) captures t then t.open({ x: 200, y: window.innerHeight - 10 }) -> t is just above low && t is on screen
+
 ## Show/hide animation is declared in CSS, not scheduled in JavaScript
 
 The transition is controlled by `:popover-open` and `@starting-style`. The component places the tooltip and applies its position class; the platform animates. Animation timing is therefore a CSS concern rather than a component lifecycle one, which is why nothing here schedules it or waits on it.

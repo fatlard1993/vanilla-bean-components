@@ -22,6 +22,25 @@ A menu under a button belongs to that button: pressing it again is how people ex
 - opening it again from the same anchor closes it, and the anchor reports whether it's expanded
   - new Array() captures probe then document.body.appendChild(document.createElement("button")) captures anchor then new Subject({ items: [{ textContent: "a" }], appendTo: document.body }) captures menu then menu.open({ anchor }) then anchor.getAttribute("aria-expanded") captures opened then menu.open({ anchor }) -> opened === "true" && menu.isOpen === false && anchor.getAttribute("aria-expanded") === "false"
 
+## It opens where it was asked to, and stays in the window
+
+**browser:** true
+
+A menu is placed by what it measures once open, so only a laid-out page can say where it ends up.
+
+- opened at a point, it sits just below and right of it, or above and left where there's no room
+  - new DOMRect(200, 200) captures point then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ x: 200, y: 200 }) -> menu is just below point && menu is just right of point
+  - new DOMRect(window.innerWidth - 10, window.innerHeight - 10) captures corner then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ x: window.innerWidth - 10, y: window.innerHeight - 10 }) -> menu is just above corner && menu is just left of corner && menu is on screen
+  - new DOMRect(200, window.innerHeight - 10) captures low then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ x: 200, y: window.innerHeight - 10 }) -> menu is just above low && menu is on screen
+- opened again at no point, it goes back to its own
+  - new DOMRect(200, 200) captures point then new Subject({ x: 200, y: 200, items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ x: 600, y: 400 }) then menu.close() then menu.open() -> menu is just below point && menu is just right of point
+- under a button it hangs just below, or just above where there's more room, moved in from the screen's edges
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; top: 300px" }) captures b then document.body.append(b) then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ anchor: b }) -> menu is just below b
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; bottom: 10px" }) captures b then document.body.append(b) then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ anchor: b }) -> menu is just above b && menu is on screen
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; right: 0; top: 300px" }) captures b then document.body.append(b) then new Subject({ items: [{ textContent: "Copy" }, { textContent: "Paste" }], appendTo: document.body }) captures menu then menu.open({ anchor: b }) -> menu is just below b && menu is on screen
+- a menu with more items than fit is held to the window
+  - new Array() captures held then Object.assign(document.createElement("button"), { textContent: "Save", style: "position: fixed; width: 60px; height: 30px; left: 400px; top: 300px" }) captures b then document.body.append(b) then new Subject({ items: Array.from({ length: 80 }, (_, i) => ({ textContent: `Item ${i}` })), appendTo: document.body }) captures menu then menu.open({ anchor: b }) -> menu is just below b && menu is on screen
+
 ## A heading is not an item
 
 - a heading row is presentational and focus starts on the first real item
