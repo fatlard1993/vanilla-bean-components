@@ -51,7 +51,7 @@ Without an `x` and `y`, a notification joins a stack in the bottom-right corner,
   - new Subject({ textContent: "older", autoOpen: false, appendTo: document.body }) captures older then older.open() then new Subject({ textContent: "newer", autoOpen: false, appendTo: document.body }) captures newer then newer.open() -> older is just above newer && newer is on screen
   - new Subject({ textContent: "older", autoOpen: false, appendTo: document.body }) captures older then older.open() then new Subject({ textContent: "newer", autoOpen: false, appendTo: document.body }) captures newer then newer.open() then wait 300ms then newer.elem.getBoundingClientRect().bottom captures edge then newer.destroy() then wait 300ms -> Math.abs(older.elem.getBoundingClientRect().bottom - edge) < 1
 - a notification given a point is placed there and kept out of the stack
-  - new DOMRect(40, 40) captures point then document.documentElement.style.height = "100%" then new Subject({ content: "Here", x: 40, y: 40, autoOpen: false, appendTo: document.body }) captures placed then placed.open() -> placed is just below point && placed is just right of point
+  - new DOMRect(40, 40) captures point then new Subject({ content: "Here", x: 40, y: 40, autoOpen: false, appendTo: document.body }) captures placed then placed.open() -> placed is just below point && placed is just right of point
 
 
 ## An action is the one thing worth doing about the message

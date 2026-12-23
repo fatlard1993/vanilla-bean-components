@@ -26,6 +26,18 @@ const StyledIcon = styled(
 	`,
 );
 
+// The root element stands for the window; its own box is the page's, which is as tall as what's on it and scrolls
+const boundsOf = elem => {
+	if (elem !== document.documentElement) return elem.getBoundingClientRect();
+
+	return {
+		left: 0,
+		top: 0,
+		right: elem.clientWidth || window.innerWidth,
+		bottom: elem.clientHeight || window.innerHeight,
+	};
+};
+
 /**
  * Popover component using native HTML popover API with edge-aware positioning.
  *
@@ -121,7 +133,7 @@ export default class Popover extends StyledIcon {
 		padding = 24,
 		viewport = this.options.viewport || this.options.appendTo,
 	}) {
-		const { left, top, bottom, right } = (viewport?.elem ?? viewport).getBoundingClientRect();
+		const { left, top, bottom, right } = boundsOf(viewport?.elem ?? viewport);
 
 		const cursorOffset = 12;
 

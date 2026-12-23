@@ -133,15 +133,6 @@ describe('Popover', () => {
 });
 
 describe('Popover placement', () => {
-	// happy-dom lays nothing out: the viewport is given
-	beforeEach(() => {
-		document.documentElement.getBoundingClientRect = () => ({ left: 0, top: 0, right: 1920, bottom: 1080 });
-	});
-
-	afterEach(() => {
-		delete document.documentElement.getBoundingClientRect;
-	});
-
 	test('a point places it just below and right of the point, within its size limits', () => {
 		const popover = new Popover({ x: 100, y: 200, autoOpen: false, appendTo: container });
 
@@ -159,8 +150,8 @@ describe('Popover placement', () => {
 	});
 
 	test('past the right or bottom edge it is placed from that edge instead', () => {
-		const right = new Popover({ x: 1900, y: 10, autoOpen: false, appendTo: container });
-		const bottom = new Popover({ x: 10, y: 1070, autoOpen: false, appendTo: container });
+		const right = new Popover({ x: window.innerWidth - 20, y: 10, autoOpen: false, appendTo: container });
+		const bottom = new Popover({ x: 10, y: window.innerHeight - 10, autoOpen: false, appendTo: container });
 
 		expect(right.elem.style.left).toBe('unset');
 		expect(right.elem.style.right).toMatch(/px$/);

@@ -9,10 +9,12 @@ Native popover element with edge-aware placement. The design decision: position 
 **browser:** true
 
 - when the popover would overflow an edge, the position flips; this calculation runs on each `open()` call so it stays accurate as the page scrolls or resizes
-  - new DOMRect(200, 200) captures point then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) -> p is just right of point && p is just below point
-  - new DOMRect(window.innerWidth - 10, window.innerHeight - 10) captures corner then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) then p.close() then p.open({ x: window.innerWidth - 10, y: window.innerHeight - 10 }) -> p is just left of corner && p is just above corner && p is on screen
+  - new DOMRect(200, 200) captures point then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) -> p is just right of point && p is just below point
+  - new DOMRect(window.innerWidth - 10, window.innerHeight - 10) captures corner then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: 200 }) then p.close() then p.open({ x: window.innerWidth - 10, y: window.innerHeight - 10 }) -> p is just left of corner && p is just above corner && p is on screen
+  - new DOMRect(200, window.innerHeight - 10) captures low then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 200, y: window.innerHeight - 10 }) -> p is just above low && p is on screen
 - a point off the viewport is pulled onto it, so the popover is never placed out of sight
-  - new Array() captures held then document.documentElement.style.height = "100%" then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
+  - new Array() captures held then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
+  - new Array() captures held then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then window.scrollTo(0, 1000) then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
 
 ## autoOpen fires after a short delay, not immediately
 
@@ -42,7 +44,7 @@ Native popover element with edge-aware placement. The design decision: position 
 **browser:** true
 
 - open({ x, y }) places it just below and right of the point
-  - new DOMRect(100, 100) captures point then document.documentElement.style.height = "100%" then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 100, y: 100 }) -> p is just below point && p is just right of point
+  - new DOMRect(100, 100) captures point then new Subject({ autoOpen: false, appendTo: document.body }) captures p then p.open({ x: 100, y: 100 }) -> p is just below point && p is just right of point
 
 ## An anchor given to open() ties the popover to its button
 
