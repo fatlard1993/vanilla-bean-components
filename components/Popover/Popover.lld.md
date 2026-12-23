@@ -15,6 +15,7 @@ Native popover element with edge-aware placement. The design decision: position 
 - a point off the viewport is pulled onto it, so the popover is never placed out of sight
   - new Array() captures held then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
   - new Array() captures held then Object.assign(document.createElement("div"), { style: "height: 3000px" }) captures tall then document.body.append(tall) then window.scrollTo(0, 1000) then new Subject({ content: "Hi", x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is on screen && b is on screen
+  - new DOMRect(100, 100, 600, 400) captures box then new DOMRect(100, 100) captures start then new DOMRect(700, 500) captures end then { getBoundingClientRect: () => box } captures viewport then new Subject({ content: "Hi", viewport, x: -500, y: -200, autoOpen: false, appendTo: document.body }) captures a then a.open() then new Subject({ content: "Hi", viewport, x: 5000, y: 5000, autoOpen: false, appendTo: document.body }) captures b then b.open() -> a is just right of start && a is just below start && b is just left of end && b is just above end
 
 ## autoOpen fires after a short delay, not immediately
 
