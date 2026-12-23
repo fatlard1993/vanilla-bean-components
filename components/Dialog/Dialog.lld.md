@@ -51,9 +51,10 @@ Dialogs are made for one question and thrown away, so a closed one is destroyed 
 The confirming button comes second: a dialog focuses its first button, so a reflexive Enter keeps things as they are. Every other way out is a no, so the answer never hangs.
 
 - `confirm` resolves true for the confirming button, which follows the cancel button
-  - new Array() captures seen then Subject.default.confirm({ header: "Delete it?", confirmLabel: "Delete" }) captures answer then await new Promise(r => setTimeout(r, 50)) then Array.from(document.querySelectorAll("dialog button")) captures buttons then buttons[1].click() then await answer captures confirmed -> buttons.map(b => b.textContent).join() === "Cancel,Delete" && confirmed === true
+  - new Array() captures answers then Subject.default.confirm({ header: "Delete it?", confirmLabel: "Delete" }).then(answer => answers.push(answer)) then wait 50ms then document.querySelector("dialog").open captures asked then Array.from(document.querySelectorAll("dialog button")) captures buttons then buttons[1].click() then wait 50ms -> asked === true && buttons.map(b => b.textContent).join() === "Cancel,Delete" && answers.join() === "true"
 - `confirm` resolves false when the dialog is closed any other way
-  - new Array() captures seen then Subject.default.confirm({ header: "Leave?", confirmLabel: "Leave" }) captures answer then await new Promise(r => setTimeout(r, 50)) then document.querySelector("dialog").close() then await answer captures confirmed -> confirmed === false
+  - new Array() captures answers then Subject.default.confirm({ header: "Leave?", confirmLabel: "Leave" }).then(answer => answers.push(answer)) then wait 50ms then document.querySelector("dialog").close() then wait 50ms -> answers.join() === "false"
+  - new Array() captures answers then Subject.default.confirm({ header: "Leave?", confirmLabel: "Leave" }).then(answer => answers.push(answer)) then wait 50ms then document.querySelector("dialog button").click() then wait 50ms -> answers.join() === "false"
 
 ## isOpen says whether the dialog is open
 
